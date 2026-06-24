@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4ead9">
+  <title>Share Your Story — with Guida</title>
+  <meta name="description" content="A gentle, private space to share your experience with Guida — in your own words, by writing or by voice.">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #f6edde;
+      --cream-deep: #f1e4d0;
+      --paper: #fbf6ec;
+      --ink: #2c3a22;
+      --ink-soft: #4a5a3c;
+      --sage: #97ab66;
+      --sage-deep: #7e9350;
+      --gold: #c39a44;
+      --gold-soft: #d8b878;
+      --rose: #c98b86;          /* gentle warmth for the heart/record accents */
+      --hairline: rgba(44, 58, 34, 0.14);
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --sans: "Jost", "Helvetica Neue", sans-serif;
+      --ease: cubic-bezier(.22, .61, .36, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--cream); }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-weight: 300;
+      font-size: 16px;
+      line-height: 1.8;
+      min-height: 100svh;
+      background:
+        radial-gradient(circle at 80% 4%, rgba(151, 171, 102, 0.16), transparent 34rem),
+        radial-gradient(circle at 6% 40%, rgba(195, 154, 68, 0.10), transparent 32rem),
+        radial-gradient(circle at 92% 92%, rgba(151, 171, 102, 0.10), transparent 30rem),
+        var(--cream);
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    ::selection { color: var(--cream); background: var(--sage-deep); }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 500; text-wrap: balance; }
+
+    .eyebrow {
+      margin: 0; color: var(--gold);
+      font-size: 0.72rem; font-weight: 500;
+      letter-spacing: 0.34em; text-transform: uppercase;
+    }
+
+    /* ---------- LANGUAGE TOGGLE ---------- */
+    .lang {
+      position: fixed; top: 18px; right: 18px; z-index: 50;
+      display: inline-flex; align-items: center;
+      background: rgba(251, 246, 236, 0.82);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 3px; backdrop-filter: blur(8px);
+      box-shadow: 0 6px 18px rgba(44, 58, 34, 0.08);
+    }
+    .lang button {
+      border: none; background: none; cursor: pointer;
+      font-family: var(--sans); font-size: 0.7rem; font-weight: 500;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--ink-soft); padding: 7px 14px; border-radius: 999px;
+      transition: background .4s var(--ease), color .4s var(--ease);
+    }
+    .lang button.active { background: var(--sage-deep); color: var(--cream); }
+
+    /* ---------- STAGE ---------- */
+    .stage {
+      min-height: 100svh;
+      display: grid; place-items: center;
+      padding: 84px 0 60px;
+    }
+    .panel {
+      width: min(680px, calc(100% - 40px));
+      display: none;
+      animation: rise .7s var(--ease);
+    }
+    .panel.active { display: block; }
+    @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ---------- WELCOME ---------- */
+    .welcome { text-align: center; }
+    .logo-halo {
+      position: relative; width: 230px; height: 230px;
+      display: grid; place-items: center; margin: 0 auto 8px;
+    }
+    .ring {
+      position: absolute; border-radius: 50%;
+      border: 1px solid rgba(151, 171, 102, 0.30);
+      animation: breathe 8s var(--ease) infinite;
+    }
+    .ring:nth-child(1) { width: 100%; height: 100%; opacity: 0.45; }
+    .ring:nth-child(2) { width: 76%; height: 76%; opacity: 0.6; animation-delay: -1.4s; border-color: rgba(195, 154, 68, 0.30); }
+    .ring:nth-child(3) { width: 54%; height: 54%; opacity: 0.78; animation-delay: -2.8s; }
+    .logo-halo img { position: relative; z-index: 2; width: 170px; height: auto; filter: drop-shadow(0 14px 30px rgba(44, 58, 34, 0.16)); }
+    .logo-fallback { position: relative; z-index: 2; display: none; flex-direction: column; align-items: center; }
+    .logo-fallback.show { display: flex; }
+    .logo-fallback .mark {
+      width: 78px; height: 78px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 8px;
+      background: radial-gradient(circle at 50% 38%, rgba(216, 184, 120, 0.45), rgba(151, 171, 102, 0.30));
+      border: 1px solid rgba(195, 154, 68, 0.5); font-family: var(--serif); font-size: 2.1rem; color: var(--ink);
+    }
+    .logo-fallback .name { font-family: var(--serif); font-size: 1.9rem; letter-spacing: 0.3em; text-indent: 0.3em; }
+    .logo-fallback .sub { font-family: var(--serif); font-size: 1rem; letter-spacing: 0.4em; text-indent: 0.4em; color: var(--gold); }
+
+    .welcome h1 {
+      margin: 10px 0 18px;
+      font-size: clamp(2.4rem, 5.5vw, 3.8rem); line-height: 1.05;
+      font-style: italic; color: var(--ink);
+    }
+    .welcome .lead { max-width: 520px; margin: 0 auto 14px; color: var(--ink-soft); font-size: 1.05rem; }
+
+    .safe-note {
+      display: flex; align-items: flex-start; gap: 12px; text-align: left;
+      width: min(460px, 100%); margin: 26px auto 30px;
+      padding: 18px 22px; border-radius: 16px;
+      background: rgba(151, 171, 102, 0.10);
+      border: 1px solid rgba(151, 171, 102, 0.3);
+      color: var(--ink-soft); font-size: 0.92rem; line-height: 1.65;
+    }
+    .safe-note svg { flex: 0 0 auto; width: 22px; height: 22px; stroke: var(--sage-deep); fill: none; stroke-width: 1.5; margin-top: 3px; }
+    .safe-note strong { color: var(--ink); font-weight: 500; }
+
+    /* ---------- BUTTONS ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 16px 36px; cursor: pointer;
+      font-family: var(--sans); font-size: 0.78rem; font-weight: 500;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--cream);
+      background: linear-gradient(120deg, var(--sage-deep), var(--sage) 55%, var(--gold));
+      background-size: 180% 100%;
+      border: none; border-radius: 999px;
+      box-shadow: 0 16px 36px rgba(126, 147, 80, 0.30);
+      transition: transform .5s var(--ease), box-shadow .5s var(--ease), background-position .7s var(--ease), opacity .3s;
+    }
+    .btn:hover { transform: translateY(-3px); background-position: 100% 0; box-shadow: 0 22px 48px rgba(126, 147, 80, 0.40); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-ghost {
+      background: none; color: var(--ink-soft); box-shadow: none;
+      border: 1px solid var(--hairline); padding: 14px 28px;
+    }
+    .btn-ghost:hover { background: rgba(44,58,34,0.04); transform: none; box-shadow: none; color: var(--ink); }
+    .btn-text {
+      background: none; border: none; box-shadow: none; cursor: pointer;
+      color: var(--ink-soft); font-family: var(--sans); font-size: 0.74rem;
+      letter-spacing: 0.14em; text-transform: uppercase; padding: 10px;
+      transition: color .3s;
+    }
+    .btn-text:hover { color: var(--ink); }
+
+    /* ---------- QUESTION CARD ---------- */
+    .progress { display: flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 30px; }
+    .progress .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--hairline); transition: all .5s var(--ease);
+    }
+    .progress .dot.done { background: var(--gold); }
+    .progress .dot.current { background: var(--sage-deep); transform: scale(1.5); box-shadow: 0 0 0 4px rgba(151,171,102,0.18); }
+
+    .card {
+      background: linear-gradient(160deg, var(--paper), #f7efe1);
+      border: 1px solid rgba(195, 154, 68, 0.22);
+      border-radius: 22px;
+      padding: clamp(28px, 5vw, 46px);
+      box-shadow: 0 30px 60px rgba(44, 58, 34, 0.08);
+    }
+    .card .step-label { text-align: center; margin-bottom: 6px; }
+    .card h2 {
+      text-align: center; margin: 6px auto 10px; max-width: 520px;
+      font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.18; color: var(--ink);
+    }
+    .card .hint { text-align: center; max-width: 440px; margin: 0 auto 26px; color: var(--ink-soft); font-size: 0.94rem; }
+
+    /* mode tabs */
+    .modes { display: flex; gap: 8px; width: min(320px, 100%); margin: 0 auto 22px; padding: 5px;
+             background: rgba(44,58,34,0.05); border-radius: 999px; }
+    .modes button {
+      flex: 1; border: none; background: none; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 10px; border-radius: 999px;
+      font-family: var(--sans); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.08em;
+      color: var(--ink-soft); transition: background .4s var(--ease), color .4s var(--ease), box-shadow .4s;
+    }
+    .modes button svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+    .modes button.active { background: var(--paper); color: var(--ink); box-shadow: 0 4px 12px rgba(44,58,34,0.08); }
+
+    .mode-panel { display: none; animation: fade .45s var(--ease); }
+    .mode-panel.active { display: block; }
+
+    textarea {
+      width: 100%; min-height: 150px; resize: vertical;
+      padding: 18px 20px; font-family: var(--serif); font-size: 1.2rem; line-height: 1.6;
+      color: var(--ink); background: var(--cream);
+      border: 1px solid rgba(44, 58, 34, 0.18); border-radius: 14px;
+      transition: border-color .3s var(--ease), box-shadow .3s var(--ease);
+    }
+    textarea::placeholder { color: rgba(74, 90, 60, 0.5); font-style: italic; }
+    textarea:focus { outline: none; border-color: var(--sage-deep); box-shadow: 0 0 0 4px rgba(151, 171, 102, 0.16); }
+
+    /* recorder */
+    .recorder { text-align: center; padding: 14px 0 4px; }
+    .rec-btn {
+      position: relative; width: 92px; height: 92px; margin: 0 auto 16px;
+      border-radius: 50%; border: none; cursor: pointer; display: grid; place-items: center;
+      background: radial-gradient(circle at 50% 40%, var(--rose), #b87772);
+      box-shadow: 0 14px 30px rgba(201, 139, 134, 0.4);
+      transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+    }
+    .rec-btn:hover { transform: scale(1.04); }
+    .rec-btn svg { width: 34px; height: 34px; fill: var(--cream); }
+    .rec-btn.recording { animation: pulse 1.6s var(--ease) infinite; }
+    .rec-btn.recording::after {
+      content: ""; position: absolute; inset: -8px; border-radius: 50%;
+      border: 2px solid rgba(201, 139, 134, 0.5); animation: ripple 1.6s var(--ease) infinite;
+    }
+    @keyframes pulse { 0%,100% { box-shadow: 0 14px 30px rgba(201,139,134,0.4); } 50% { box-shadow: 0 14px 44px rgba(201,139,134,0.7); } }
+    @keyframes ripple { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.4); opacity: 0; } }
+    .rec-status { font-size: 0.9rem; color: var(--ink-soft); min-height: 1.4em; }
+    .rec-time { font-family: var(--serif); font-size: 1.5rem; color: var(--ink); letter-spacing: 0.04em; }
+    .rec-actions { margin-top: 16px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    audio { width: 100%; margin-top: 18px; }
+    .rec-unsupported { font-size: 0.9rem; color: var(--rose); margin-top: 10px; }
+
+    .card-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 30px; gap: 14px; }
+    .card-nav .spacer { flex: 1; }
+
+    /* ---------- HEART RATING ---------- */
+    .hearts { display: flex; justify-content: center; gap: 10px; margin: 8px 0 4px; }
+    .hearts button { border: none; background: none; cursor: pointer; padding: 6px; line-height: 0; }
+    .hearts svg { width: 40px; height: 40px; stroke: var(--gold); fill: none; stroke-width: 1.4; transition: transform .25s var(--ease), fill .25s; }
+    .hearts button:hover svg { transform: scale(1.18); }
+    .hearts button.filled svg { fill: var(--gold); }
+
+    /* ---------- CONSENT ---------- */
+    .consent-options { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 24px; }
+    .consent-opt {
+      display: flex; align-items: flex-start; gap: 14px; cursor: pointer;
+      padding: 18px 20px; border-radius: 16px;
+      background: var(--cream); border: 1.5px solid var(--hairline);
+      transition: border-color .3s var(--ease), background .3s var(--ease), box-shadow .3s;
+    }
+    .consent-opt:hover { border-color: rgba(151,171,102,0.45); }
+    .consent-opt.selected { border-color: var(--sage-deep); background: rgba(151,171,102,0.10); box-shadow: 0 8px 22px rgba(126,147,80,0.14); }
+    .consent-opt .radio {
+      flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; margin-top: 2px;
+      border: 2px solid var(--hairline); display: grid; place-items: center; transition: border-color .3s;
+    }
+    .consent-opt.selected .radio { border-color: var(--sage-deep); }
+    .consent-opt.selected .radio::after { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--sage-deep); }
+    .consent-opt .co-title { display: block; font-family: var(--serif); font-size: 1.25rem; color: var(--ink); line-height: 1.25; }
+    .consent-opt .co-desc { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.55; margin-top: 2px; }
+
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
+    .fields .field-full { grid-column: 1 / -1; }
+    .fields label { display: block; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 7px; }
+    .fields input {
+      width: 100%; padding: 14px 18px; font-family: var(--sans); font-size: 1rem; color: var(--ink);
+      background: var(--cream); border: 1px solid rgba(44, 58, 34, 0.18); border-radius: 12px;
+      transition: border-color .3s var(--ease), box-shadow .3s var(--ease);
+    }
+    .fields input:focus { outline: none; border-color: var(--sage-deep); box-shadow: 0 0 0 4px rgba(151, 171, 102, 0.16); }
+    .field-note { font-size: 0.82rem; color: var(--ink-soft); margin: 2px 0 22px; }
+
+    /* ---------- THANK YOU ---------- */
+    .thanks { text-align: center; }
+    .thanks .bloom { width: 120px; height: 120px; margin: 0 auto 20px; display: grid; place-items: center; }
+    .thanks .bloom svg { width: 110px; height: 110px; stroke: var(--sage-deep); fill: none; stroke-width: 1.2; }
+    .thanks h2 { font-size: clamp(2.2rem, 5vw, 3.4rem); font-style: italic; margin-bottom: 14px; }
+    .thanks p { max-width: 460px; margin: 0 auto 10px; color: var(--ink-soft); font-size: 1.05rem; }
+    .signature { margin-top: 22px; color: var(--sage-deep); font-family: var(--serif); font-style: italic; font-size: 1.3rem; }
+
+    /* error / submitting */
+    .submit-state { text-align: center; margin-top: 16px; min-height: 1.4em; font-size: 0.9rem; }
+    .submit-state.error { color: var(--rose); }
+    .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(126,147,80,0.3); border-top-color: var(--sage-deep); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -3px; margin-right: 8px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    footer { text-align: center; padding: 30px 0 16px; }
+    footer .tagline { font-size: 0.62rem; letter-spacing: 0.26em; text-transform: uppercase; color: var(--sage-deep); }
+    footer .tagline span { color: var(--gold); margin: 0 9px; }
+
+    @media (max-width: 540px) {
+      body { font-size: 15px; }
+      .fields { grid-template-columns: 1fr; }
+      .card { border-radius: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Language toggle -->
+  <div class="lang" role="group" aria-label="Language">
+    <button id="langEn" class="active" type="button">EN</button>
+    <button id="langPt" type="button">PT</button>
+  </div>
+
+  <div class="stage">
+
+    <!-- ============ WELCOME ============ -->
+    <section class="panel welcome active" id="panel-welcome">
+      <div class="logo-halo">
+        <span class="ring"></span><span class="ring"></span><span class="ring"></span>
+        <img src="logo.png" alt="Guida" id="brandLogo">
+        <div class="logo-fallback" id="logoFallback">
+          <div class="mark">&#10084;</div><div class="name">GUIDA</div>
+        </div>
+      </div>
+      <p class="eyebrow" data-i18n="eyebrow">Your Story</p>
+      <h1 data-i18n="welcomeTitle">Would you share what your healing felt like?</h1>
+      <p class="lead" data-i18n="welcomeLead">There's no right way to do this. Just your truth, in your own words — and you can write it, or simply speak it aloud. Whatever feels gentlest.</p>
+      <div class="safe-note">
+        <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg>
+        <span data-i18n="welcomeSafe"><strong>This is a safe, private space.</strong> Nothing you share is shown to anyone else. At the end, you decide whether it stays just for Guida — or whether she may share it to help others. You're in control the whole way.</span>
+      </div>
+      <button class="btn" id="beginBtn" type="button" data-i18n="begin">Begin, gently</button>
+    </section>
+
+    <!-- ============ QUESTION PANELS (generated) ============ -->
+    <div id="questionPanels"></div>
+
+    <!-- ============ HEART RATING ============ -->
+    <section class="panel" id="panel-rating">
+      <div class="progress" data-progress></div>
+      <div class="card">
+        <p class="eyebrow step-label" data-i18n="optional">Optional</p>
+        <h2 data-i18n="ratingTitle">From your heart, how was your experience?</h2>
+        <p class="hint" data-i18n="ratingHint">Only if it feels right. You can skip this.</p>
+        <div class="hearts" id="hearts" role="radiogroup" aria-label="Rating"></div>
+        <div class="card-nav">
+          <button class="btn-text" type="button" data-back data-i18n="back">Back</button>
+          <div class="spacer"></div>
+          <button class="btn-text" type="button" data-skip-rating data-i18n="skip">Skip</button>
+          <button class="btn" type="button" data-to-consent data-i18n="continue">Continue</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONSENT ============ -->
+    <section class="panel" id="panel-consent">
+      <div class="progress" data-progress></div>
+      <div class="card">
+        <p class="eyebrow step-label" data-i18n="almostThere">Almost there</p>
+        <h2 data-i18n="consentTitle">How may Guida hold your words?</h2>
+        <p class="hint" data-i18n="consentHint">Choose what feels safe for you. This is completely your choice — and you can keep everything entirely private.</p>
+
+        <div class="consent-options" id="consentOptions">
+          <label class="consent-opt selected" data-consent="private">
+            <span class="radio"></span>
+            <span><span class="co-title" data-i18n="consentPrivateTitle">Keep this just for Guida</span>
+            <span class="co-desc" data-i18n="consentPrivateDesc">Private. Your words are only seen by Guida, never shared with anyone.</span></span>
+          </label>
+          <label class="consent-opt" data-consent="first_name">
+            <span class="radio"></span>
+            <span><span class="co-title" data-i18n="consentFirstTitle">May be shared with my first name only</span>
+            <span class="co-desc" data-i18n="consentFirstDesc">Guida may share your words to comfort others — shown with only your first name.</span></span>
+          </label>
+          <label class="consent-opt" data-consent="public">
+            <span class="radio"></span>
+            <span><span class="co-title" data-i18n="consentPublicTitle">May be shared with my name</span>
+            <span class="co-desc" data-i18n="consentPublicDesc">Guida may share your words and your name publicly, to help others feel safe to reach out.</span></span>
+          </label>
+        </div>
+
+        <div class="fields">
+          <div>
+            <label data-i18n="firstNameLabel">First name (optional)</label>
+            <input type="text" id="fName" autocomplete="given-name" placeholder="">
+          </div>
+          <div>
+            <label data-i18n="emailLabel">Email (optional)</label>
+            <input type="email" id="fEmail" autocomplete="email" placeholder="">
+          </div>
+        </div>
+        <p class="field-note" data-i18n="fieldNote">You can leave these blank and stay completely anonymous. An email only helps Guida thank you personally.</p>
+
+        <div class="card-nav">
+          <button class="btn-text" type="button" data-back data-i18n="back">Back</button>
+          <div class="spacer"></div>
+          <button class="btn" id="submitBtn" type="button" data-i18n="send">Send with love</button>
+        </div>
+        <div class="submit-state" id="submitState"></div>
+      </div>
+    </section>
+
+    <!-- ============ THANK YOU ============ -->
+    <section class="panel thanks" id="panel-thanks">
+      <div class="bloom">
+        <svg viewBox="0 0 24 24"><path d="M12 21c-4.5-3-8-6-8-10a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 4-3.5 7-8 10z"/></svg>
+      </div>
+      <h2 data-i18n="thanksTitle">Thank you, truly.</h2>
+      <p data-i18n="thanksBody">Your words have arrived safely with Guida. It takes courage to look back and to speak — and your story may be the very thing that helps someone else feel safe enough to begin.</p>
+      <p class="signature" data-i18n="thanksSig">— with love, Guida</p>
+    </section>
+
+  </div>
+
+  <footer>
+    <p class="tagline" data-i18n="footer">Trauma Release<span>&middot;</span>Energy Healing<span>&middot;</span>Somatic Healing</p>
+  </footer>
+
+  <script>
+  // =====================================================================
+  //  SUPABASE CONNECTION  (publishable key — safe for the browser; the
+  //  database only allows INSERT, never reading other people's stories)
+  // =====================================================================
+  const SUPABASE_URL = "https://mfyykvrwukchowlxywnz.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_kT-2p3JgFG22wh4cff5jwg_5Zrnd_Ti";
+  const AUDIO_BUCKET = "testimonial-audio";
+
+  // =====================================================================
+  //  CONTENT  (English + Portuguese)
+  // =====================================================================
+  const QUESTIONS = [
+    {
+      key: "before",
+      en: { title: "When you first came to Guida, what were you carrying?",
+            hint: "How you were feeling, what you were hoping for — there's no wrong answer.",
+            placeholder: "When I first reached out, I was…" },
+      pt: { title: "Quando chegou pela primeira vez à Guida, o que trazia consigo?",
+            hint: "Como se sentia, o que procurava — não há resposta errada.",
+            placeholder: "Quando a procurei pela primeira vez, eu estava…" }
+    },
+    {
+      key: "experience",
+      en: { title: "What was it like to be in that space with her?",
+            hint: "How the sessions felt to you — in your own words.",
+            placeholder: "Being with Guida felt…" },
+      pt: { title: "Como foi estar nesse espaço com ela?",
+            hint: "Como sentiu as sessões — nas suas próprias palavras.",
+            placeholder: "Estar com a Guida foi…" }
+    },
+    {
+      key: "shift",
+      en: { title: "What has shifted for you since?",
+            hint: "Even something small and quiet counts.",
+            placeholder: "Since then, I've noticed…" },
+      pt: { title: "O que mudou em si desde então?",
+            hint: "Mesmo algo pequeno e silencioso conta.",
+            placeholder: "Desde então, tenho notado…" }
+    },
+    {
+      key: "toOthers",
+      en: { title: "If someone was afraid to reach out, what would you tell them?",
+            hint: "A few words for the person who's hesitating, just like you once did.",
+            placeholder: "I would tell them…" },
+      pt: { title: "Se alguém tivesse medo de pedir ajuda, o que lhe diria?",
+            hint: "Umas palavras para quem hesita, tal como você um dia hesitou.",
+            placeholder: "Eu diria…" }
+    }
+  ];
+
+  const I18N = {
+    en: {
+      eyebrow: "Your Story",
+      welcomeTitle: "Would you share what your healing felt like?",
+      welcomeLead: "There's no right way to do this. Just your truth, in your own words — and you can write it, or simply speak it aloud. Whatever feels gentlest.",
+      welcomeSafe: "<strong>This is a safe, private space.</strong> Nothing you share is shown to anyone else. At the end, you decide whether it stays just for Guida — or whether she may share it to help others. You're in control the whole way.",
+      begin: "Begin, gently",
+      write: "Write", speak: "Speak",
+      writeHint: "Take your time. There's no length it needs to be.",
+      recordPrompt: "Tap to record your voice",
+      recording: "Recording… tap to stop",
+      recorded: "Here's what you shared. Listen, or record again.",
+      recordAgain: "Record again",
+      micDenied: "Microphone access was blocked. You can switch to “Write” instead, or allow the mic in your browser.",
+      micUnsupported: "Recording isn't supported in this browser — please use “Write”, or try Chrome/Safari.",
+      back: "Back", continue: "Continue", skip: "Skip this one", optional: "Optional",
+      ratingTitle: "From your heart, how was your experience?",
+      ratingHint: "Only if it feels right. You can skip this.",
+      almostThere: "Almost there",
+      consentTitle: "How may Guida hold your words?",
+      consentHint: "Choose what feels safe for you. This is completely your choice — and you can keep everything entirely private.",
+      consentPrivateTitle: "Keep this just for Guida",
+      consentPrivateDesc: "Private. Your words are only seen by Guida, never shared with anyone.",
+      consentFirstTitle: "May be shared with my first name only",
+      consentFirstDesc: "Guida may share your words to comfort others — shown with only your first name.",
+      consentPublicTitle: "May be shared with my name",
+      consentPublicDesc: "Guida may share your words and your name publicly, to help others feel safe to reach out.",
+      firstNameLabel: "First name (optional)", emailLabel: "Email (optional)",
+      fieldNote: "You can leave these blank and stay completely anonymous. An email only helps Guida thank you personally.",
+      send: "Send with love", sending: "Sending safely…",
+      errEmpty: "Please share at least one answer, or record your voice, before sending.",
+      errSend: "Something went gently wrong sending this. Please check your connection and try again.",
+      thanksTitle: "Thank you, truly.",
+      thanksBody: "Your words have arrived safely with Guida. It takes courage to look back and to speak — and your story may be the very thing that helps someone else feel safe enough to begin.",
+      thanksSig: "— with love, Guida",
+      footer: "Trauma Release · Energy Healing · Somatic Healing"
+    },
+    pt: {
+      eyebrow: "A Sua História",
+      welcomeTitle: "Partilharia como foi a sua cura?",
+      welcomeLead: "Não há forma certa de fazer isto. Apenas a sua verdade, nas suas palavras — e pode escrevê-la, ou simplesmente dizê-la em voz alta. O que for mais suave para si.",
+      welcomeSafe: "<strong>Este é um espaço seguro e privado.</strong> Nada do que partilhar é mostrado a mais ninguém. No final, decide se fica apenas para a Guida — ou se ela pode partilhá-lo para ajudar outros. Está no controlo a cada passo.",
+      begin: "Começar, com calma",
+      write: "Escrever", speak: "Falar",
+      writeHint: "Sem pressa. Não precisa de ter um tamanho.",
+      recordPrompt: "Toque para gravar a sua voz",
+      recording: "A gravar… toque para parar",
+      recorded: "Aqui está o que partilhou. Ouça, ou grave novamente.",
+      recordAgain: "Gravar novamente",
+      micDenied: "O acesso ao microfone foi bloqueado. Pode mudar para “Escrever”, ou permitir o microfone no navegador.",
+      micUnsupported: "A gravação não é suportada neste navegador — use “Escrever”, ou experimente o Chrome/Safari.",
+      back: "Voltar", continue: "Continuar", skip: "Saltar esta", optional: "Opcional",
+      ratingTitle: "Do fundo do coração, como foi a sua experiência?",
+      ratingHint: "Só se sentir que faz sentido. Pode saltar.",
+      almostThere: "Quase lá",
+      consentTitle: "Como pode a Guida guardar as suas palavras?",
+      consentHint: "Escolha o que for seguro para si. A escolha é inteiramente sua — e pode manter tudo totalmente privado.",
+      consentPrivateTitle: "Guardar apenas para a Guida",
+      consentPrivateDesc: "Privado. As suas palavras são vistas apenas pela Guida, nunca partilhadas.",
+      consentFirstTitle: "Pode ser partilhado só com o meu primeiro nome",
+      consentFirstDesc: "A Guida pode partilhar as suas palavras para confortar outros — mostradas só com o seu primeiro nome.",
+      consentPublicTitle: "Pode ser partilhado com o meu nome",
+      consentPublicDesc: "A Guida pode partilhar as suas palavras e o seu nome publicamente, para ajudar outros a sentirem-se seguros para pedir ajuda.",
+      firstNameLabel: "Primeiro nome (opcional)", emailLabel: "Email (opcional)",
+      fieldNote: "Pode deixar em branco e permanecer totalmente anónimo. O email só ajuda a Guida a agradecer-lhe pessoalmente.",
+      send: "Enviar com amor", sending: "A enviar em segurança…",
+      errEmpty: "Por favor partilhe pelo menos uma resposta, ou grave a sua voz, antes de enviar.",
+      errSend: "Algo correu mal ao enviar. Verifique a ligação e tente novamente.",
+      thanksTitle: "Obrigada, do fundo do coração.",
+      thanksBody: "As suas palavras chegaram em segurança à Guida. É preciso coragem para olhar para trás e para falar — e a sua história pode ser exatamente o que ajuda outra pessoa a sentir-se segura para começar.",
+      thanksSig: "— com amor, Guida",
+      footer: "Libertação de Trauma · Cura Energética · Cura Somática"
+    }
+  };
+
+  // =====================================================================
+  //  STATE
+  // =====================================================================
+  let lang = "en";
+  const answers = {};          // key -> { mode, text, blob, url }
+  let rating = 0;
+  let consent = "private";
+
+  const t = (k) => (I18N[lang] && I18N[lang][k] !== undefined) ? I18N[lang][k] : I18N.en[k];
+
+  // ---- build question panels ----
+  const panelsRoot = document.getElementById("questionPanels");
+  // total steps for the progress dots: questions + rating + consent
+  const TOTAL_STEPS = QUESTIONS.length + 2;
+
+  QUESTIONS.forEach((q, i) => {
+    answers[q.key] = { mode: "text", text: "", blob: null, url: null };
+    const sec = document.createElement("section");
+    sec.className = "panel";
+    sec.id = "panel-q-" + q.key;
+    sec.dataset.qindex = i;
+    sec.innerHTML = `
+      <div class="progress" data-progress></div>
+      <div class="card">
+        <h2 data-q="title">${q[lang].title}</h2>
+        <p class="hint" data-q="hint">${q[lang].hint}</p>
+        <div class="modes">
+          <button type="button" data-mode="text" class="active">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span data-i18n-inline="write">Write</span>
+          </button>
+          <button type="button" data-mode="audio">
+            <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span data-i18n-inline="speak">Speak</span>
+          </button>
+        </div>
+        <div class="mode-panel active" data-panel="text">
+          <textarea data-q="textarea" placeholder="${q[lang].placeholder}"></textarea>
+        </div>
+        <div class="mode-panel" data-panel="audio">
+          <div class="recorder">
+            <button type="button" class="rec-btn" data-rec>
+              <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+            <div class="rec-time" data-rec-time></div>
+            <div class="rec-status" data-rec-status>${t("recordPrompt")}</div>
+            <div data-rec-playback></div>
+          </div>
+        </div>
+        <div class="card-nav">
+          ${i === 0 ? '<button class="btn-text" type="button" data-back-welcome>'+t("back")+'</button>' : '<button class="btn-text" type="button" data-back>'+t("back")+'</button>'}
+          <div class="spacer"></div>
+          <button class="btn-text" type="button" data-skip>${t("skip")}</button>
+          <button class="btn" type="button" data-next>${t("continue")}</button>
+        </div>
+      </div>`;
+    panelsRoot.appendChild(sec);
+  });
+
+  // ---- panel order ----
+  const order = ["panel-welcome", ...QUESTIONS.map(q => "panel-q-" + q.key), "panel-rating", "panel-consent", "panel-thanks"];
+  function show(id) {
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    const el = document.getElementById(id);
+    el.classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    // progress dots — index among the "step" panels (questions+rating+consent)
+    const stepIds = [...QUESTIONS.map(q => "panel-q-" + q.key), "panel-rating", "panel-consent"];
+    const idx = stepIds.indexOf(id);
+    if (idx !== -1) renderProgress(el.querySelector("[data-progress]"), idx);
+  }
+  function renderProgress(container, current) {
+    if (!container) return;
+    container.innerHTML = "";
+    for (let i = 0; i < TOTAL_STEPS; i++) {
+      const d = document.createElement("span");
+      d.className = "dot" + (i < current ? " done" : i === current ? " current" : "");
+      container.appendChild(d);
+    }
+  }
+  function go(fromId, dir) {
+    const i = order.indexOf(fromId);
+    const target = order[i + dir];
+    if (target) show(target);
+  }
+
+  // =====================================================================
+  //  LANGUAGE
+  // =====================================================================
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-inline]").forEach(el => { el.textContent = t(el.dataset.i18nInline); });
+    // questions
+    QUESTIONS.forEach(q => {
+      const sec = document.getElementById("panel-q-" + q.key);
+      sec.querySelector('[data-q="title"]').textContent = q[lang].title;
+      sec.querySelector('[data-q="hint"]').textContent = q[lang].hint;
+      sec.querySelector('[data-q="textarea"]').placeholder = q[lang].placeholder;
+      // mode tab labels handled by data-i18n-inline; nav buttons:
+      const back = sec.querySelector("[data-back], [data-back-welcome]"); if (back) back.textContent = t("back");
+      sec.querySelector("[data-skip]").textContent = t("skip");
+      sec.querySelector("[data-next]").textContent = t("continue");
+      // recorder status if idle
+      const st = sec.querySelector("[data-rec-status]");
+      if (st && !st.dataset.locked) st.textContent = answers[q.key].url ? t("recorded") : t("recordPrompt");
+    });
+    document.getElementById("langEn").classList.toggle("active", lang === "en");
+    document.getElementById("langPt").classList.toggle("active", lang === "pt");
+  }
+  document.getElementById("langEn").addEventListener("click", () => { lang = "en"; applyLang(); });
+  document.getElementById("langPt").addEventListener("click", () => { lang = "pt"; applyLang(); });
+
+  // =====================================================================
+  //  NAVIGATION WIRING
+  // =====================================================================
+  document.getElementById("beginBtn").addEventListener("click", () => show(order[1]));
+
+  document.querySelectorAll("[data-back-welcome]").forEach(b =>
+    b.addEventListener("click", () => show("panel-welcome")));
+
+  // question panels: mode tabs, next, skip, back, recorder
+  QUESTIONS.forEach(q => {
+    const sec = document.getElementById("panel-q-" + q.key);
+    const ta = sec.querySelector('[data-q="textarea"]');
+    ta.addEventListener("input", () => { answers[q.key].text = ta.value; });
+
+    sec.querySelectorAll("[data-mode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.mode;
+        answers[q.key].mode = mode;
+        sec.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b === btn));
+        sec.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("active", p.dataset.panel === mode));
+      });
+    });
+
+    sec.querySelector("[data-next]").addEventListener("click", () => go(sec.id, +1));
+    const back = sec.querySelector("[data-back]");
+    if (back) back.addEventListener("click", () => go(sec.id, -1));
+    sec.querySelector("[data-skip]").addEventListener("click", () => {
+      answers[q.key].text = ""; answers[q.key].blob = null; answers[q.key].url = null;
+      go(sec.id, +1);
+    });
+
+    wireRecorder(sec, q.key);
+  });
+
+  // rating panel
+  document.querySelectorAll("#panel-rating [data-back]").forEach(b =>
+    b.addEventListener("click", () => go("panel-rating", -1)));
+  document.querySelector("[data-skip-rating]").addEventListener("click", () => { rating = 0; renderHearts(); show("panel-consent"); });
+  document.querySelector("[data-to-consent]").addEventListener("click", () => show("panel-consent"));
+
+  // hearts
+  const heartsEl = document.getElementById("hearts");
+  function renderHearts() {
+    heartsEl.innerHTML = "";
+    for (let i = 1; i <= 5; i++) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = (i <= rating ? "filled" : "");
+      b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 21c-4.5-3-8-6-8-10a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 4-3.5 7-8 10z"/></svg>';
+      b.addEventListener("click", () => { rating = (rating === i ? 0 : i); renderHearts(); });
+      heartsEl.appendChild(b);
+    }
+  }
+  renderHearts();
+
+  // consent panel
+  document.querySelectorAll("#panel-consent [data-back]").forEach(b =>
+    b.addEventListener("click", () => go("panel-consent", -1)));
+  document.querySelectorAll(".consent-opt").forEach(opt => {
+    opt.addEventListener("click", () => {
+      consent = opt.dataset.consent;
+      document.querySelectorAll(".consent-opt").forEach(o => o.classList.toggle("selected", o === opt));
+    });
+  });
+
+  // =====================================================================
+  //  VOICE RECORDER  (MediaRecorder — fully in the browser)
+  // =====================================================================
+  function wireRecorder(sec, key) {
+    const btn = sec.querySelector("[data-rec]");
+    const statusEl = sec.querySelector("[data-rec-status]");
+    const timeEl = sec.querySelector("[data-rec-time]");
+    const playbackEl = sec.querySelector("[data-rec-playback]");
+    let recorder = null, chunks = [], timer = null, seconds = 0;
+
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
+      btn.disabled = true;
+      const u = document.createElement("p"); u.className = "rec-unsupported";
+      u.textContent = t("micUnsupported"); statusEl.dataset.locked = "1";
+      statusEl.textContent = ""; playbackEl.appendChild(u);
+      return;
+    }
+
+    function fmt(s) { const m = Math.floor(s / 60); const r = s % 60; return m + ":" + String(r).padStart(2, "0"); }
+
+    async function start() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chunks = [];
+        recorder = new MediaRecorder(stream);
+        recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+        recorder.onstop = () => {
+          stream.getTracks().forEach(tr => tr.stop());
+          const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+          answers[key].blob = blob;
+          if (answers[key].url) URL.revokeObjectURL(answers[key].url);
+          answers[key].url = URL.createObjectURL(blob);
+          playbackEl.innerHTML = "";
+          const audio = document.createElement("audio"); audio.controls = true; audio.src = answers[key].url;
+          playbackEl.appendChild(audio);
+          statusEl.textContent = t("recorded");
+        };
+        recorder.start();
+        seconds = 0; timeEl.textContent = "0:00";
+        timer = setInterval(() => { seconds++; timeEl.textContent = fmt(seconds); }, 1000);
+        btn.classList.add("recording");
+        statusEl.textContent = t("recording");
+      } catch (err) {
+        statusEl.textContent = t("micDenied");
+      }
+    }
+    function stop() {
+      if (recorder && recorder.state !== "inactive") recorder.stop();
+      clearInterval(timer);
+      btn.classList.remove("recording");
+    }
+    btn.addEventListener("click", () => {
+      if (btn.classList.contains("recording")) stop(); else start();
+    });
+  }
+
+  // =====================================================================
+  //  SUBMIT
+  // =====================================================================
+  const submitBtn = document.getElementById("submitBtn");
+  const submitState = document.getElementById("submitState");
+
+  function extFor(type) {
+    if (!type) return "webm";
+    if (type.includes("mp4") || type.includes("aac")) return "mp4";
+    if (type.includes("ogg")) return "ogg";
+    if (type.includes("webm")) return "webm";
+    return "webm";
+  }
+
+  async function uploadAudio(folder, key, blob) {
+    const path = `${folder}/${key}.${extFor(blob.type)}`;
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${AUDIO_BUCKET}/${path}`, {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + SUPABASE_KEY,
+        "Content-Type": blob.type || "audio/webm"
+      },
+      body: blob
+    });
+    if (!res.ok) throw new Error("audio upload failed: " + res.status);
+    return path;
+  }
+
+  submitBtn.addEventListener("click", async () => {
+    // require at least one answer
+    const hasContent = QUESTIONS.some(q => (answers[q.key].text && answers[q.key].text.trim()) || answers[q.key].blob);
+    if (!hasContent) {
+      submitState.className = "submit-state error";
+      submitState.textContent = t("errEmpty");
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitState.className = "submit-state";
+    submitState.innerHTML = '<span class="spinner"></span>' + t("sending");
+
+    try {
+      const folder = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+      const audioPaths = [];
+      const responses = [];
+
+      for (const q of QUESTIONS) {
+        const a = answers[q.key];
+        const entry = { key: q.key, prompt: q.en.title };
+        if (a.mode === "audio" && a.blob) {
+          const path = await uploadAudio(folder, q.key, a.blob);
+          entry.mode = "audio"; entry.audio_path = path;
+          if (a.text && a.text.trim()) entry.text = a.text.trim();
+          audioPaths.push(path);
+        } else if (a.text && a.text.trim()) {
+          entry.mode = "text"; entry.text = a.text.trim();
+        } else {
+          continue; // skipped / empty
+        }
+        responses.push(entry);
+      }
+
+      const fName = document.getElementById("fName").value.trim();
+      const fEmail = document.getElementById("fEmail").value.trim();
+
+      const row = {
+        name: fName || null,
+        email: fEmail || null,
+        consent: consent,
+        language: lang,
+        responses: responses,
+        audio_paths: audioPaths,
+        rating: rating || null,
+        user_agent: navigator.userAgent
+      };
+
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/testimonials`, {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify(row)
+      });
+      if (!res.ok) throw new Error("insert failed: " + res.status + " " + (await res.text()));
+
+      show("panel-thanks");
+    } catch (err) {
+      console.error(err);
+      submitBtn.disabled = false;
+      submitState.className = "submit-state error";
+      submitState.textContent = t("errSend");
+    }
+  });
+
+  // =====================================================================
+  //  LOGO FALLBACK + INIT
+  // =====================================================================
+  (function () {
+    const img = document.getElementById("brandLogo");
+    const fb = document.getElementById("logoFallback");
+    img.addEventListener("error", () => { img.style.display = "none"; fb.classList.add("show"); });
+    if (img.complete && img.naturalWidth === 0) { img.style.display = "none"; fb.classList.add("show"); }
+  })();
+
+  applyLang();
+  </script>
+</body>
+</html>
